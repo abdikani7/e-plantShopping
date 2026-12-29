@@ -3,66 +3,55 @@ import { useSelector, useDispatch } from 'react-redux';
 import { removeItem, updateQuantity } from './CartSlice';
 import './CartItem.css';
 
-const CartItem = ({ onContinueShopping }) => {
-  const cart = useSelector(state => state.cart.items);
+function CartItem({ onContinueShopping }) {
+  const cart = useSelector((state) => state.cart.items);
   const dispatch = useDispatch();
 
-  // Calculate total amount for all products in the cart
-  const calculateTotalAmount = () => {
- 
-  };
+  // "$15" -> 15
+  const price = (cost) => parseFloat(cost.replace('$', ''));
+  const itemTotal = (item) => price(item.cost) * item.quantity;
+  const cartTotal = cart.reduce((sum, item) => sum + itemTotal(item), 0);
 
-  const handleContinueShopping = (e) => {
-   
-  };
-
-
-
-  const handleIncrement = (item) => {
-  };
-
-  const handleDecrement = (item) => {
-   
-  };
-
-  const handleRemove = (item) => {
-  };
-
-  // Calculate total cost based on quantity for an item
-  const calculateTotalCost = (item) => {
+  const decrease = (item) => {
+    if (item.quantity > 1) {
+      dispatch(updateQuantity({ name: item.name, quantity: item.quantity - 1 }));
+    } else {
+      dispatch(removeItem(item.name));
+    }
   };
 
   return (
-    <div className="cart-container">
-      <h2 style={{ color: 'black' }}>Total Cart Amount: ${calculateTotalAmount()}</h2>
-      <div>
-        {cart.map(item => (
-          <div className="cart-item" key={item.name}>
-            <img className="cart-item-image" src={item.image} alt={item.name} />
-            <div className="cart-item-details">
-              <div className="cart-item-name">{item.name}</div>
-              <div className="cart-item-cost">{item.cost}</div>
-              <div className="cart-item-quantity">
-                <button className="cart-item-button cart-item-button-dec" onClick={() => handleDecrement(item)}>-</button>
-                <span className="cart-item-quantity-value">{item.quantity}</span>
-                <button className="cart-item-button cart-item-button-inc" onClick={() => handleIncrement(item)}>+</button>
-              </div>
-              <div className="cart-item-total">Total: ${calculateTotalCost(item)}</div>
-              <button className="cart-item-delete" onClick={() => handleRemove(item)}>Delete</button>
-            </div>
+    <div style={{ padding: '20px', textAlign: 'center' }}>
+      <h2>Total Cart Amount: ${cartTotal}</h2>
+
+      {cart.length === 0 && <p>Your cart is empty.</p>}
+
+      {cart.map((item) => (
+        <div key={item.name} style={{ maxWidth: '500px', margin: '20px auto', border: '1px solid #ddd', borderRadius: '10px', padding: '15px' }}>
+          <img src={item.image} alt={item.name} style={{ width: '120px', height: '120px', objectFit: 'cover' }} />
+          <h3>{item.name}</h3>
+          <p>Unit price: {item.cost}</p>
+          <div>
+            <button className="pn-button" onClick={() => decrease(item)}>-</button>
+            <span style={{ margin: '0 20px' }}>{item.quantity}</span>
+            <button
+              className="pn-button"
+              onClick={() => dispatch(updateQuantity({ name: item.name, quantity: item.quantity + 1 }))}
+            >
+              +
+            </button>
           </div>
-        ))}
-      </div>
-      <div style={{ marginTop: '20px', color: 'black' }} className='total_cart_amount'></div>
-      <div className="continue_shopping_btn">
-        <button className="get-started-button" onClick={(e) => handleContinueShopping(e)}>Continue Shopping</button>
-        <br />
-        <button className="get-started-button1">Checkout</button>
+          <p>Subtotal: ${itemTotal(item)}</p>
+          <button onClick={() => dispatch(removeItem(item.name))}>Delete</button>
+        </div>
+      ))}
+
+      <div style={{ display: 'flex', justifyContent: 'center', gap: '20px' }}>
+        <button className="pn-button" onClick={onContinueShopping}>Continue Shopping</button>
+        <button className="pn-button" onClick={() => alert('Coming Soon')}>Checkout</button>
       </div>
     </div>
   );
-};
+}
 
 export default CartItem;
-
-
